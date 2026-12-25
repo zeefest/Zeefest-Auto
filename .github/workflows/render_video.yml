@@ -1,0 +1,47 @@
+name: Render Faceless Reel (Free)
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Reel Title"
+        required: true
+        default: "Excel Trick for Students"
+      script:
+        description: "Voiceover Script"
+        required: true
+        default: "Assalam-o-Alaikum! Ye 3 second Excel shortcut aap ke assignments fast bana dega."
+      lang:
+        description: "Language (urdu, roman_urdu, english)"
+        required: true
+        default: "roman_urdu"
+      query:
+        description: "Pexels search keywords"
+        required: true
+        default: "student laptop coding"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r video_engine/requirements.txt
+      - name: Generate Reel
+        env:
+          VIDEO_TITLE: ${{ github.event.inputs.title }}
+          VIDEO_SCRIPT: ${{ github.event.inputs.script }}
+          VIDEO_LANG: ${{ github.event.inputs.lang }}
+          PEXELS_QUERY: ${{ github.event.inputs.query }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          OUT_FILE: auto_system_reel.mp4
+        run: python video_engine/render_video.py
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-system-reel
+          path: auto_system_reel.mp4
